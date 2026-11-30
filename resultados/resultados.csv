@@ -1,0 +1,22 @@
+tamano_n,capacidad,estrategia,seed,optimo_referencia,cpu_modelo,cores_fisicos,cores_logicos,ram_total_gb,sistema_operativo,estado,repeticiones,tiempo_mediana_ms,tiempo_promedio_ms,memoria_pico_kib,beneficio_obtenido,optimalidad_pct,peso_total
+5,31,fuerza_bruta,47,195,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.0153,0.015786,1.7891,195.0,100.0,30.0
+5,31,backtracking,47,195,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.0084,0.010614,2.6328,195.0,100.0,30.0
+5,31,programacion_dinamica,47,195,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.0085,0.008786,2.6484,195.0,100.0,30.0
+10,76,fuerza_bruta,52,346,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.5138,0.5126,4.25,346.0,100.0,74.0
+10,76,backtracking,52,346,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.015,0.016357,3.2031,346.0,100.0,74.0
+10,76,programacion_dinamica,52,346,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.0244,0.025186,8.1328,346.0,100.0,74.0
+15,110,fuerza_bruta,57,656,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,18.0158,19.022029,8.5938,656.0,100.0,103.0
+15,110,backtracking,57,656,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.037,0.038143,3.7266,656.0,100.0,103.0
+15,110,programacion_dinamica,57,656,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.0538,0.055029,15.7266,656.0,100.0,103.0
+20,141,fuerza_bruta,62,924,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,1,694.6776,694.6776,10.5859,924.0,100.0,141.0
+20,141,backtracking,62,924,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.0409,0.047529,4.3203,924.0,100.0,141.0
+20,141,programacion_dinamica,62,924,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.0886,0.090957,25.4844,924.0,100.0,141.0
+25,161,fuerza_bruta,67,1187,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),timeout,0,,,,,,
+25,161,backtracking,67,1187,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.072,0.078914,5.1016,1187.0,100.0,161.0
+25,161,programacion_dinamica,67,1187,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.1305,0.1331,39.1797,1187.0,100.0,161.0
+50,439,fuerza_bruta,92,2053,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),omitida_timeout,0,,,,,,
+50,439,backtracking,92,2053,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.1363,0.1463,8.2422,2053.0,100.0,439.0
+50,439,programacion_dinamica,92,2053,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.7695,0.888757,334.5781,2053.0,100.0,439.0
+100,752,fuerza_bruta,142,4486,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),omitida_timeout,0,,,,,,
+100,752,backtracking,142,4486,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,0.3535,0.352929,15.3359,4486.0,100.0,752.0
+100,752,programacion_dinamica,142,4486,AMD Ryzen 5 220 w/ Radeon 740M Graphics,6,12,15.18,Windows 11 (Build 10.0.26300),completada,7,3.5753,3.646957,1754.2891,4486.0,100.0,752.0

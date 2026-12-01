@@ -93,6 +93,7 @@ Analisis_algoritmos/
 │   ├── test_agente.py
 │   ├── test_backtracking.py
 │   ├── test_fuerza_bruta.py
+│   ├── test_main.py
 │   ├── test_programacion_dinamica.py
 │   ├── test_programacion_dinamica_optimizada.py
 │   └── test_voraz.py
@@ -174,7 +175,7 @@ CodeCarbon se ejecutó en modo offline para México. Las cifras son estimaciones
 | 200 | 1512 | — | 3.23389618e-06 | 3.99279254e-05 | 3.60501842e-05 | 2.15617258e-06 |
 | 500 | 3626 | — | 1.65465557e-05 | 2.66084925e-04 | 2.62940259e-04 | 6.56746050e-06 |
 
-La tabla teórica usa los mismos tamaños y capacidades generadas que la batería de CodeCarbon. Para backtracking se informa su cota de peor caso `O(2^n)`; se eliminó el proxy `n²` sin fundamento. Las cifras de `nW` y `n log n` son conteos de referencia de sus órdenes de crecimiento, no mediciones de energía.
+La tabla teórica usa los mismos tamaños y capacidades generadas que la batería de CodeCarbon. Para backtracking se informa su cota de peor caso `O(2^n)` y no se presenta una cota promedio no medida. Las cifras de `nW` y `n log n` son conteos de referencia de sus órdenes de crecimiento, no mediciones de energía.
 
 | n | W | Referencia DP `nW` | Referencia voraz `n·ceil(log₂ n)` | Fuerza bruta / peor caso BT |
 |---:|---:|---:|---:|---|

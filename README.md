@@ -1,123 +1,136 @@
-# Mochila 0/1 · Sistema Comparativo de Optimización de Recursos
+# Mochila 0/1 — Producto Integrador
 
-Proyecto integrador de **Análisis de Algoritmos (Opción B: Problema de la Mochila 0/1)**. Integra algoritmos exactos (Fuerza Bruta, Backtracking con poda y Programación Dinámica original y optimizada), experimentación comparativa, sostenibilidad computacional con CodeCarbon y un agente determinista basado en reglas.
+Proyecto de **Análisis de Algoritmos, Opción B**. Compara fuerza bruta, backtracking, programación dinámica 2D y optimizada, además de la heurística voraz. Registra tiempo, memoria, calidad y estimaciones de CodeCarbon.
 
-## Estructura del proyecto
+## Requisitos y entorno medido
+
+- Python **3.11 o posterior**; probado en Python **3.15.2**.
+- Dependencias directas: `pytest`, `psutil`, `py-cpuinfo`, `codecarbon`, `matplotlib` y `reportlab`.
+- `psutil` y `py-cpuinfo` permiten registrar RAM total, núcleos físicos y modelo de CPU; `platform` y `os` no ofrecen esos tres datos de forma portable.
+
+Los CSV incluidos se regeneraron en **AMD Ryzen 5 220 w/ Radeon 740M Graphics (6 núcleos físicos / 12 lógicos), 15.18 GB RAM, Windows 11 (Build 10.0.26300), Python 3.15.2**. Cada CSV registra CPU, RAM, sistema operativo y versión de Python.
+
+## Estructura
 
 ```text
 Analisis_algoritmos/
 ├── algoritmos/
 │   ├── __init__.py
-│   ├── fuerza_bruta.py                      # Integrante 1: búsqueda exhaustiva O(n·2^n)
-│   ├── backtracking.py                      # Integrante 2: Branch & Bound con poda O(2^n)
-│   ├── programacion_dinamica.py             # Integrante 3: matriz 2D O(nW)
-│   └── programacion_dinamica_optimizada.py  # Integrante 3: reducción de filas y capacidad O(mC)
-├── experimentacion/
-│   ├── __init__.py
-│   ├── generador_datos.py                   # Integrante 2: instancias reproducibles (seed=42+n)
-│   ├── experimentos.py                      # Integrante 2: tiempo/memoria separados y timeout
-│   ├── graficas.py                          # Integrante 2: gráficas PNG en escala logarítmica
-│   ├── optimizacion.py                      # Medición antes/después de DP
-│   └── graficas_optimizacion.py             # Gráfica de comparación DP
-├── sostenibilidad/
-│   ├── __init__.py
-│   ├── estimacion_teorica.py                # Integrante 1: proxy operacional (FB, BT y DP)
-│   └── sostenibilidad.py                    # Integrante 1: medición CodeCarbon por (estrategia, n)
+│   ├── backtracking.py
+│   ├── fuerza_bruta.py
+│   ├── programacion_dinamica.py
+│   ├── programacion_dinamica_optimizada.py
+│   └── voraz.py
 ├── agente/
 │   ├── __init__.py
-│   ├── agente_reglas.py                     # Integrante 3: reglas deterministas (SHA-256 + umbrales reales)
-│   └── agente_reglas.py                     # Integrante 3: recomendación determinista
+│   └── agente_reglas.py
+├── documentacion/
+│   ├── Reporte_Final_Mochila01.docx
+│   ├── Reporte_Final_Mochila01.md
+│   ├── Reporte_Final_Mochila01.pdf
+│   ├── generar_pdf.py
+│   └── presentacion/README.md
+├── experimentacion/
+│   ├── __init__.py
+│   ├── configuracion.py
+│   ├── experimentos.py
+│   ├── generador_datos.py
+│   ├── graficas.py
+│   ├── graficas_optimizacion.py
+│   └── optimizacion.py
 ├── resultados/
-│   ├── graficas/
-│   │   ├── tiempo_vs_n.png                  # Tiempo mediano vs. n (escala log)
-│   │   ├── memoria_vs_n.png                 # Memoria pico vs. n (escala log)
-│   │   └── comparativa_escalabilidad.png    # Panel comparativo combinado
-│   ├── resultados.csv                       # Métricas comparativas de FB, BT y DP (n=5..100)
-│   ├── emisiones.csv                        # Mediciones CodeCarbon de las 4 implementaciones
-│   ├── optimizacion.csv                     # 16 filas medidas de DP original vs. optimizada
+│   ├── emisiones.csv
+│   ├── optimizacion.csv
+│   ├── resultados.csv
 │   └── graficas/
-│       ├── comparacion_dp.png               # Gráfica de escalabilidad antes/después DP
-│       ├── tiempo_vs_n.png
+│       ├── comparacion_dp.png
+│       ├── comparativa_escalabilidad.png
 │       ├── memoria_vs_n.png
-│       └── comparativa_escalabilidad.png
+│       └── tiempo_vs_n.png
+├── sostenibilidad/
+│   ├── __init__.py
+│   ├── estimacion_teorica.py
+│   └── sostenibilidad.py
 ├── tests/
 │   ├── __init__.py
-│   ├── test_fuerza_bruta.py                 # 20 pruebas unitarias de Fuerza Bruta
-│   ├── test_backtracking.py                 # 20 pruebas unitarias y cruzadas de Backtracking
-│   └── test_programacion_dinamica.py        # 6 suites de DP, optimización y concordancia cruzada
-│   └── test_agente.py                       # Pruebas del agente
-├── documentacion/
-│   ├── Reporte_Final_Mochila01.md           # Fuente única del reporte
-│   ├── Reporte_Final_Mochila01.pdf          # PDF generado desde Markdown
-│   └── presentacion/                        # Material de presentación
-├── main.py                                  # Menú interactivo y CLI unificada del sistema
-├── pytest.ini                               # Descubrimiento de pruebas en tests/
-└── requirements.txt                         # Dependencias de ejecución
+│   ├── test_agente.py
+│   ├── test_backtracking.py
+│   ├── test_fuerza_bruta.py
+│   ├── test_main.py
+│   ├── test_programacion_dinamica.py
+│   ├── test_programacion_dinamica_optimizada.py
+│   └── test_voraz.py
+├── .gitignore
+├── main.py
+├── pytest.ini
+├── README.md
+└── requirements.txt
 ```
 
-## Instalación y entorno virtual
+El DOCX existente se conserva como complemento; el Markdown es la única fuente editable del reporte y el PDF se genera desde esa fuente. `documentacion/presentacion/` está reservado para `Presentacion_Final`; el archivo todavía no se ha proporcionado.
 
-Desde la carpeta raíz del proyecto (Python 3.11 o posterior):
+## Instalación
+
+### Windows (PowerShell)
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
+### Linux o macOS (bash/zsh)
 
-## Ejecución rápida (Consola y CLI)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
 
-| Operación | Comando desde la raíz |
-|---|---|
-| Abrir menú interactivo unificado | `.\.venv\Scripts\python.exe main.py` |
-| Resolver con Fuerza Bruta | `.\.venv\Scripts\python.exe main.py --accion fuerza_bruta` |
-| Resolver con Backtracking | `.\.venv\Scripts\python.exe main.py --accion backtracking` |
-| Resolver con DP original | `.\.venv\Scripts\python.exe main.py --accion base` |
-| Resolver con DP optimizada | `.\.venv\Scripts\python.exe main.py --accion optimizada` |
-| Comparar las 4 estrategias juntas | `.\.venv\Scripts\python.exe main.py --accion comparar` |
-| Consultar agente (evidencia exacta) | `.\.venv\Scripts\python.exe main.py --accion agente --prioridad memoria` |
-| Consultar agente (umbrales reales) | `.\.venv\Scripts\python.exe main.py --accion agente --umbrales --pesos "[5,500,10,600,15,700,20,800]" --valores "[10,20,30,40,50,60,70,80]" --capacidad 100` |
-| Escenario límite del agente (`W=0`) | `.\.venv\Scripts\python.exe main.py --accion agente --capacidad 0` |
-| Escenario inválido (`W=-1`) | `.\.venv\Scripts\python.exe main.py --accion agente --capacidad -1` |
-| Ejecutar experimentos comparativos (I2) | `.\.venv\Scripts\python.exe main.py --accion experimentos` |
-| Generar gráficas de escalabilidad (I2) | `.\.venv\Scripts\python.exe main.py --accion graficas_exp` |
-| Repetir medición DP (CSV local) | `.\.venv\Scripts\python.exe main.py --accion medir` |
-| Exportar gráfica DP desde un CSV | `.\.venv\Scripts\python.exe main.py --accion graficar --csv resultados/optimizacion.csv --salida resultados/graficas/comparacion_dp.png` |
-| Medición de sostenibilidad (CodeCarbon) | `.\.venv\Scripts\python.exe main.py --accion sostenibilidad` |
-| Tabla teórica de complejidad y energía | `.\.venv\Scripts\python.exe main.py --accion teoria` |
+## Contrato de algoritmos
 
-## Ejecución de todas las pruebas automatizadas
+La firma de resolución es `fn(pesos, valores, capacidad)` y el resultado contiene `beneficio_maximo`, `peso_total` y `objetos_seleccionados` (índices base 0 ascendentes). Fuerza bruta y backtracking admiten pesos cero; DP, DP optimizada, agente y voraz requieren `peso >= 1`. Todos requieren valores no negativos y capacidad entera no negativa.
 
-Con `pytest`:
+Voraz ordena por razón valor/peso y es una **heurística no óptima**. `optimalidad_pct` en `resultados.csv` permite comparar su calidad con el óptimo de DP.
+
+## Ejecutar la CLI
+
+Sin `--accion`, `main.py` abre el menú interactivo. Las opciones de CLI siguientes se ejecutan desde la raíz. En Windows usa la columna PowerShell; en Linux/macOS activa primero el entorno y usa la columna bash/zsh.
+
+| Acción | Windows (PowerShell) | Linux/macOS (bash/zsh) |
+|---|---|---|
+| Fuerza bruta | `.\.venv\Scripts\python.exe main.py --accion fuerza_bruta` | `python main.py --accion fuerza_bruta` |
+| Backtracking | `.\.venv\Scripts\python.exe main.py --accion backtracking` | `python main.py --accion backtracking` |
+| DP 2D | `.\.venv\Scripts\python.exe main.py --accion base` | `python main.py --accion base` |
+| DP optimizada | `.\.venv\Scripts\python.exe main.py --accion optimizada` | `python main.py --accion optimizada` |
+| Voraz | `.\.venv\Scripts\python.exe main.py --accion voraz` | `python main.py --accion voraz` |
+| Comparar algoritmos | `.\.venv\Scripts\python.exe main.py --accion comparar` | `python main.py --accion comparar` |
+| Agente | `.\.venv\Scripts\python.exe main.py --accion agente --umbrales` | `python main.py --accion agente --umbrales` |
+| Medir DP antes/después | `.\.venv\Scripts\python.exe main.py --accion medir` | `python main.py --accion medir` |
+| Graficar DP antes/después | `.\.venv\Scripts\python.exe main.py --accion graficar` | `python main.py --accion graficar` |
+| Experimentos | `.\.venv\Scripts\python.exe main.py --accion experimentos` | `python main.py --accion experimentos` |
+| Gráficas experimentales | `.\.venv\Scripts\python.exe main.py --accion graficas_exp` | `python main.py --accion graficas_exp` |
+| CodeCarbon | `.\.venv\Scripts\python.exe main.py --accion sostenibilidad` | `python main.py --accion sostenibilidad` |
+| Tabla teórica | `.\.venv\Scripts\python.exe main.py --accion teoria` | `python main.py --accion teoria` |
+| Regeneración completa | `.\.venv\Scripts\python.exe main.py --accion todo` | `python main.py --accion todo` |
+
+Para proporcionar una instancia, agrega `--pesos "[2,3,4,5]" --valores "[30,40,50,60]" --capacidad 5` a una acción de resolución. El agente acepta `--prioridad tiempo|memoria`, `--max-ms`, `--max-kib` y `--csv`.
+
+## Regenerar resultados y reporte
+
+El timeout duro único es **10 segundos**, definido en `experimentacion/configuracion.py`. Los tamaños predeterminados son `5, 10, 15, 20, 25, 30, 50, 100, 200 y 500`, con semilla base 42. La fuerza bruta registra el timeout medido y marca como omitidos los tamaños posteriores.
+
+`--accion todo` vuelve a ejecutar experimentos, medición DP, CodeCarbon y las gráficas, y sobrescribe los CSV/PNG de `resultados/`. Las mediciones dependen del hardware. Si se ejecuta en otra máquina, revisa y actualiza las cifras de `documentacion/Reporte_Final_Mochila01.md` con los nuevos CSV antes de regenerar el PDF.
+
+Para regenerar el PDF desde el Markdown:
 
 ```powershell
-.\.venv\Scripts\pytest -v
+.\.venv\Scripts\python.exe documentacion\generar_pdf.py
 ```
 
-Con `unittest` (15 pruebas de DP y Agente):
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest -v tests.test_programacion_dinamica tests.test_agente
+```bash
+python documentacion/generar_pdf.py
 ```
 
-## Contrato de datos obligatorio
-
-Todas las funciones en `algoritmos/` comparten exactamente la misma firma y estructura de retorno:
-
-- **Entradas:** `pesos: list[int]`, `valores: list[int]`, `capacidad: int` (enteros no booleanos, listas de igual longitud y capacidad entera no negativa $W \ge 0$).
-  - **Dominio estándar de instancias reales:** emplea **pesos estrictamente positivos ($w_i \ge 1$)** y valores enteros no negativos ($v_i \ge 0$), conforme al contrato del equipo.
-  - **Manejo del caso de borde $w_i = 0$:** `fuerza_bruta` y `backtracking` admiten $w_i = 0$ como caso de borde (rechazando únicamente $w_i < 0$), mientras que `programacion_dinamica`, `programacion_dinamica_optimizada` y `agente_reglas` exigen estrictamente $w_i \ge 1$ lanzando `ValueError` si algún peso es $\le 0$.
-- **Salida:**
-  ```python
-  {
-      "beneficio_maximo": int,
-      "peso_total": int,
-      "objetos_seleccionados": list[int]  # índices base 0 ordenados ascendentemente
-  }
-  ```
-
-## Evidencia real del Agente Basado en Reglas
-
-El agente (`agente/agente_reglas.py`) opera 100 % sin conexión ni modelos de lenguaje:
-1. **Modo estricto (`permitir_umbrales=False`):** exige coincidencia exacta de huella SHA-256 (`instancia_id`) en `resultados/optimizacion.csv`, valida serie única y óptimo de referencia, aplica presupuestos (`--max-ms`, `--max-kib`) y ordena por `tiempo` o `memoria`.
-2. **Modo por umbrales reales (`--umbrales` o `recomendar_sistema`):** ante instancias nuevas sin huella exacta, aplica reglas explícitas `if/elif/else` calibradas con las métricas reales leídas de `resultados/optimizacion.csv`, `resultados/resultados.csv` (incluyendo `backtracking`) y `resultados/emisiones.csv`.
+`pytest.ini` descubre las pruebas únicamente en `tests/`. `requirements.txt` contiene las dependencias externas importadas directamente por el proyecto y las pruebas; CSV y estadísticas usan la biblioteca estándar.

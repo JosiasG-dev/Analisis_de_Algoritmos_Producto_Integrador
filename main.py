@@ -165,6 +165,19 @@ def menu(csv_opt: Path, ruta_optimizacion: Path) -> None:
             print(f"Operación rechazada. {error or 'Recursos insuficientes.'}")
 
 
+def ejecutar_todo() -> None:
+    """Regenera los CSV experimentales, las mediciones y todas las gráficas."""
+    from experimentacion.experimentos import ejecutar_experimentos
+    from experimentacion.graficas import generar_graficas
+    from experimentacion.graficas_optimizacion import exportar
+
+    ejecutar_experimentos()
+    print(f"Mediciones de optimización guardadas en {medir(RUTA_OPTIMIZACION)}")
+    ejecutar_benchmark_sostenibilidad()
+    generar_graficas()
+    print(f"Gráfica DP guardada en {exportar()}")
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
@@ -172,7 +185,7 @@ def main() -> None:
         choices=[
             "fuerza_bruta", "backtracking", "base", "optimizada", "voraz", "comparar",
             "agente", "medir", "graficar", "experimentos", "graficas_exp",
-            "sostenibilidad", "teoria",
+            "sostenibilidad", "teoria", "todo",
         ],
     )
     cli.add_argument("--pesos", type=json.loads, default=CASO_NORMAL[0])
@@ -205,6 +218,8 @@ def main() -> None:
         ejecutar_benchmark_sostenibilidad(ruta_csv=str(args.salida or CSV_EMISIONES))
     elif args.accion == "teoria":
         imprimir_reporte_teorico()
+    elif args.accion == "todo":
+        ejecutar_todo()
     else:
         mostrar(
             resolver(

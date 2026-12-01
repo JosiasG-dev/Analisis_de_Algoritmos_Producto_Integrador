@@ -5,7 +5,7 @@
 | **Materia** | Análisis de Algoritmos |
 | **Institución** | Universidad Autónoma de Tamaulipas |
 | **Semestre** | 26-3 |
-| **Profesor(es)** | [COMPLETAR: nombre(s) del/de los profesor(es)] |
+| **Profesor(es)** | Muñoz Quintero Dante Adolfo |
 | **Integrantes** | [COMPLETAR: nombres de cada integrante] |
 | **Problemática** | Opción B: asignación de recursos limitados mediante el Problema de la Mochila 0/1 |
 | **Repositorio** | https://github.com/JosiasG-dev/Analisis_de_Algoritmos_Producto_Integrador |

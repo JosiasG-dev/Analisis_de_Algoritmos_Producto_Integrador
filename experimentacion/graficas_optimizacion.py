@@ -9,7 +9,7 @@ from agente.agente_reglas import CSV_INCLUIDO
 
 FIGURA_INCLUIDA = CSV_INCLUIDO.parent / "graficas" / "comparacion_dp.png"
 BASE = "programacion_dinamica"
-REDUCIDA = "programacion_dinamica_optimizada"
+OPTIMIZADA = "programacion_dinamica_optimizada"
 
 
 def cargar_pares(archivo):
@@ -17,10 +17,10 @@ def cargar_pares(archivo):
     casos = {}
     with Path(archivo).open(encoding="utf-8-sig", newline="") as entrada:
         for fila in csv.DictReader(entrada):
-            if fila["estado"] == "completada" and fila["estrategia"] in (BASE, REDUCIDA):
+            if fila["estado"] == "completada" and fila["estrategia"] in (BASE, OPTIMIZADA):
                 casos.setdefault(fila["caso"], {})[fila["estrategia"]] = fila
-    return {caso: (par[BASE], par[REDUCIDA]) for caso, par in casos.items()
-            if BASE in par and REDUCIDA in par}
+    return {caso: (par[BASE], par[OPTIMIZADA]) for caso, par in casos.items()
+            if BASE in par and OPTIMIZADA in par}
 
 
 def dibujar_escalabilidad(pares, figura=None):
@@ -50,8 +50,8 @@ def dibujar_escalabilidad(pares, figura=None):
         for borde in ("top", "right"):
             eje.spines[borde].set_visible(False)
         for indice, nombre, color, marcador in (
-            (0, "Matriz original", "#2f4f6b", "o"),
-            (1, "Matriz reducida", "#00776e", "s"),
+            (0, "DP 2D (matriz)", "#2f4f6b", "o"),
+            (1, "DP 1D + decisiones bytearray", "#00776e", "s"),
         ):
             eje.plot(objetos, [float(par[indice][campo]) for par in serie],
                      color=color, marker=marcador, linewidth=2, label=nombre)

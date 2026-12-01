@@ -5,7 +5,7 @@ Proyecto de **Análisis de Algoritmos, Opción B**. Compara fuerza bruta, backtr
 ## Requisitos y entorno medido
 
 - Python **3.11 o posterior**; probado en Python **3.15.2**.
-- Dependencias directas: `pytest`, `psutil`, `py-cpuinfo`, `codecarbon`, `matplotlib` y `reportlab`.
+- Dependencias directas: `pytest`, `psutil`, `py-cpuinfo`, `codecarbon` y `matplotlib`.
 - `psutil` y `py-cpuinfo` permiten registrar RAM total, núcleos físicos y modelo de CPU; `platform` y `os` no ofrecen esos tres datos de forma portable.
 
 Los CSV incluidos se regeneraron en **AMD Ryzen 5 220 w/ Radeon 740M Graphics (6 núcleos físicos / 12 lógicos), 15.18 GB RAM, Windows 11 (Build 10.0.26300), Python 3.15.2**. Cada CSV registra CPU, RAM, sistema operativo y versión de Python.
@@ -26,9 +26,6 @@ Analisis_algoritmos/
 │   └── agente_reglas.py
 ├── documentacion/
 │   ├── Reporte_Final_Mochila01.docx
-│   ├── Reporte_Final_Mochila01.md
-│   ├── Reporte_Final_Mochila01.pdf
-│   ├── generar_pdf.py
 │   └── presentacion/README.md
 ├── experimentacion/
 │   ├── __init__.py
@@ -67,7 +64,7 @@ Analisis_algoritmos/
 └── requirements.txt
 ```
 
-El DOCX existente se conserva como complemento; el Markdown es la única fuente editable del reporte y el PDF se genera desde esa fuente. `documentacion/presentacion/` está reservado para `Presentacion_Final`; el archivo todavía no se ha proporcionado.
+`documentacion/Reporte_Final_Mochila01.docx` es el único formato fuente y el entregable del reporte. Actualiza sus resultados a partir de los CSV regenerados; no se mantiene una copia Markdown ni PDF. `documentacion/presentacion/` está reservado para `Presentacion_Final`; el archivo todavía no se ha proporcionado.
 
 ## Instalación
 
@@ -121,16 +118,6 @@ Para proporcionar una instancia, agrega `--pesos "[2,3,4,5]" --valores "[30,40,5
 
 El timeout duro único es **10 segundos**, definido en `experimentacion/configuracion.py`. Los tamaños predeterminados son `5, 10, 15, 20, 25, 30, 50, 100, 200 y 500`, con semilla base 42. La fuerza bruta registra el timeout medido y marca como omitidos los tamaños posteriores.
 
-`--accion todo` vuelve a ejecutar experimentos, medición DP, CodeCarbon y las gráficas, y sobrescribe los CSV/PNG de `resultados/`. Las mediciones dependen del hardware. Si se ejecuta en otra máquina, revisa y actualiza las cifras de `documentacion/Reporte_Final_Mochila01.md` con los nuevos CSV antes de regenerar el PDF.
-
-Para regenerar el PDF desde el Markdown:
-
-```powershell
-.\.venv\Scripts\python.exe documentacion\generar_pdf.py
-```
-
-```bash
-python documentacion/generar_pdf.py
-```
+`--accion todo` vuelve a ejecutar experimentos, medición DP, CodeCarbon y las gráficas, y sobrescribe los CSV/PNG de `resultados/`. Las mediciones dependen del hardware. Si se ejecuta en otra máquina, revisa y actualiza las cifras de `documentacion/Reporte_Final_Mochila01.docx` con los nuevos CSV.
 
 `pytest.ini` descubre las pruebas únicamente en `tests/`. `requirements.txt` contiene las dependencias externas importadas directamente por el proyecto y las pruebas; CSV y estadísticas usan la biblioteca estándar.

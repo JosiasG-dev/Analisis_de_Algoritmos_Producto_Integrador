@@ -4,7 +4,7 @@ import unittest
 from algoritmos.fuerza_bruta import fuerza_bruta
 from algoritmos.programacion_dinamica import programacion_dinamica
 from algoritmos.programacion_dinamica_optimizada import programacion_dinamica_optimizada
-from optimizacion.comparar import VERSIONES, comprobar
+from experimentacion.optimizacion import VERSIONES, comprobar
 
 
 class PruebasMochila(unittest.TestCase):

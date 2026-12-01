@@ -220,32 +220,29 @@ ALGORITMO ProgramacionDinamicaOptimizada(pesos, valores, capacidad)
 
 ```text
 Analisis_algoritmos/
-├── algoritmos/           # fuerza_bruta.py, backtracking.py, programacion_dinamica.py, programacion_dinamica_optimizada.py
-├── experimentacion/      # generador_datos.py, experimentos.py, graficas.py
-├── optimizacion/         # comparar.py, graficar.py
-├── sostenibilidad/       # sostenibilidad.py, estimacion_teorica.py
-├── agente/               # agente_reglas.py, pruebas_agente.py
-├── resultados/           # resultados.csv, optimizacion.csv, emisiones.csv, comparacion_dp.png, graficas/*.png
-├── tests/                # test_fuerza_bruta.py, test_backtracking.py, test_programacion_dinamica.py
-├── docs/                 # Reporte_Final_Mochila01.md/.pdf, reportes individuales y docs/referencias/
-├── main.py               # Menú interactivo (12 opciones) y CLI unificada (--accion / --gui)
-├── panel.py              # Aplicación gráfica de escritorio (Tkinter + Matplotlib)
-├── Iniciar_panel.cmd     # Lanzador directo del panel en Windows
-├── pytest.ini            # Descubrimiento unificado de las 55 pruebas en tests/ y agente/
-└── requirements.txt      # pytest, psutil, py-cpuinfo, codecarbon, matplotlib, pandas, numpy
+├── algoritmos/
+├── experimentacion/      # incluye optimizacion.py y graficas_optimizacion.py
+├── sostenibilidad/
+├── agente/
+├── resultados/           # CSV y graficas/*.png
+├── tests/                # incluye test_agente.py
+├── documentacion/        # reporte Markdown, PDF generado y presentación pendiente
+├── main.py
+├── pytest.ini
+└── requirements.txt
 ```
 
-**Comandos exactos de instalación, pruebas y ejecución:**
+**Comandos de instalación, pruebas y ejecución:**
 
 ```powershell
 # 1. Crear entorno virtual e instalar dependencias
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# 2. Ejecutar las 55 pruebas unitarias, cruzadas y del agente
+# 2. Ejecutar las pruebas unitarias, cruzadas y del agente
 .\.venv\Scripts\pytest -v
 
-# 3. Ejecutar comparación de estrategias, experimentos, sostenibilidad, optimización, agente y GUI
+# 3. Ejecutar comparación de estrategias, experimentos, sostenibilidad y optimización
 .\.venv\Scripts\python.exe main.py --accion comparar
 .\.venv\Scripts\python.exe main.py --accion experimentos
 .\.venv\Scripts\python.exe main.py --accion graficas_exp
@@ -253,7 +250,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe main.py --accion teoria
 .\.venv\Scripts\python.exe main.py --accion medir
 .\.venv\Scripts\python.exe main.py --accion agente --umbrales --pesos "[5,500,10,600,15,700,20,800]" --valores "[10,20,30,40,50,60,70,80]" --capacidad 100
-.\.venv\Scripts\python.exe main.py --gui
+.\.venv\Scripts\python.exe documentacion\generar_pdf.py
 ```
 
 ### 4.2 Código fuente de las estrategias principales
@@ -355,7 +352,7 @@ def programacion_dinamica_optimizada(pesos: list[int], valores: list[int], capac
 
 * **Problema detectado en v1 (`programacion_dinamica.py`):** Construye invariablemente $(n+1)\times(W+1)$ celdas incluso cuando gran parte de los paquetes superan individualmente la capacidad ($w_i > W$) o cuando la capacidad declarada $W$ excede la suma máxima de los paquetes factibles.
 * **Optimización aplicada en v2 (`programacion_dinamica_optimizada.py`):** Conserva la tabla 2D para reconstruir exactamente los índices originales en $O(m)$, pero filtra `factibles` ($m \le n$ filas) y acota la capacidad efectiva $C = \min(W, \sum_{i \in \text{factibles}} w_i)$, conservando **100 % la corrección** verificada por `tests/test_programacion_dinamica.py` y `tests/test_backtracking.py`.
-* **Medición real (`resultados/optimizacion.csv`):** Ejecutada en Windows 11 Pro for Workstations (compilación 26200), CPython 3.11.15, AMD Ryzen 9 9955HX y 47.2 GiB RAM mediante `optimizacion/comparar.py` (9 rondas alternadas con `perf_counter_ns` y 3 picos separados con `tracemalloc`):
+* **Medición real (`resultados/optimizacion.csv`):** Ejecutada mediante `experimentacion/optimizacion.py` (9 rondas alternadas con `perf_counter_ns` y 3 picos separados con `tracemalloc`):
 
 | Caso ($n$) | $W$ | Óptimo | DP Original (ms) | DP Reducida (ms) | Mejora Tiempo (%) | DP Original (KiB) | DP Reducida (KiB) | Mejora Memoria (%) |
 | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -403,7 +400,7 @@ El componente `agente/agente_reglas.py` opera **100 % de forma determinista y si
 
 ### 5.2 Pruebas de validación (Normal, Límite e Inválida)
 
-Salidas reales capturadas en vivo desde `main.py` (y cubiertas por las 9 pruebas de `agente/pruebas_agente.py`):
+Salidas capturadas desde `main.py` (y cubiertas por las pruebas de `tests/test_agente.py`):
 
 ```text
 --- ESCENARIO 1: Caso Normal (n=4, W=5, evidencia exacta) ---
@@ -470,7 +467,7 @@ EXIT 1 (stderr): Operación rechazada. La capacidad debe ser no negativa.
 ![Escalabilidad comparativa Mochila 0/1](../resultados/graficas/comparativa_escalabilidad.png)
 *Figura 6.3 — Panel comparativo integrado de tiempo y memoria para Fuerza Bruta, Backtracking y Programación Dinámica.*
 
-![Comparación DP original vs matriz reducida](../resultados/comparacion_dp.png)
+![Comparación DP original vs matriz reducida](../resultados/graficas/comparacion_dp.png)
 *Figura 6.4 — Comparación antes/después entre DP original y DP optimizada en la familia holgada ($n \in \{8, 16, 32, 64, 128\}$).*
 
 **Contraste crítico teoría–experimento:**
@@ -551,13 +548,13 @@ Conforme a los principios de *Green Algorithms* (Lannelongue et al., 2021), la h
 * **Consideraciones de ética algorítmica:**
   * **Equidad en asignación de recursos:** Maximizar exclusivamente $\sum v_i x_i$ puede discriminar sistemáticamente paquetes esenciales de bajo margen económico o entregas a zonas remotas de alto costo de peso; en despliegue real deben imponerse cuotas mínimas de equidad.
   * **Transparencia científica:** Todas las mediciones se reportan sin alteración, incluyendo los casos desfavorables (`ajustada_32` con $-2.59\text{ \%}$ y los timeouts desde $n=25$).
-* **Declaración explícita de uso de herramientas externas e IA:** El proyecto utilizó Python 3.15.2, `pytest`, `psutil`, `py-cpuinfo`, `CodeCarbon (v3.3.3)`, `pandas`, `matplotlib`, `numpy`, `Tkinter` y `ReportLab`, además de asistencia de Inteligencia Artificial (*Antigravity*) como apoyo para verificación contra la rúbrica, integración modular de scripts y compilación documental. Todas las pruebas automatizadas (`55 passed`) y mediciones reales fueron ejecutadas y verificadas directamente por el equipo en entorno local.
+* **Declaración explícita de uso de herramientas externas e IA:** El proyecto utilizó Python, `pytest`, CodeCarbon, Matplotlib y ReportLab, además de asistencia de inteligencia artificial para revisar requisitos, integrar cambios y preparar documentación. Las pruebas automatizadas y las mediciones se verifican localmente.
 
 ### 9.2 Conclusiones individuales y conclusión general
 
 * **Integrante 1 (Modelado, Fuerza Bruta y Sostenibilidad):** La formalización estricta del contrato de datos permitió integrar sin fricciones las implementaciones de los tres integrantes, mientras que la doble medición con `CodeCarbon` y proxy teórico comprobó que corregir la complejidad asintótica reduce el consumo energético en varios órdenes de magnitud sin cambiar de hardware.
 * **Integrante 2 (Backtracking, Experimentación y Gráficas):** La implementación de la cota fraccionaria con desempate determinista y el protocolo aislado (`perf_counter_ns` separado de `tracemalloc` en subprocesos con semilla fija) mostraron empíricamente cómo la poda supera tanto a Fuerza Bruta ($16{,}984.8\times$ en $n=20$) como a DP en instancias aleatorias crecientes.
-* **Integrante 3 (Programación Dinámica, Optimización, Agente e Integración):** La reducción de filas inviables y capacidad efectiva ahorró hasta $70.93\text{ \%}$ en tiempo y $75.45\text{ \%}$ en memoria en casos holgados manteniendo 100 % de exactitud, y el agente determinista con huella SHA-256 y reglas `if/elif/else` garantizó recomendaciones reproducibles y auditables desde CLI y GUI.
+* **Integrante 3 (Programación Dinámica, Optimización, Agente e Integración):** La reducción de memoria de DP y el agente determinista permiten soluciones reproducibles y auditables desde la CLI.
 * **Conclusión general del equipo:** Ninguna estrategia domina universalmente todos los regímenes de $(n, W)$: Backtracking sobresale en instancias aleatorias de capacidad alta, DP reducida destaca en instancias holgadas con ítems inviables, y DP base evita sobrecarga de pre-filtrado en instancias pequeñas o ajustadas; articularlas bajo un agente basado en reglas maximiza tanto el desempeño como la eficiencia energética.
 
 ---

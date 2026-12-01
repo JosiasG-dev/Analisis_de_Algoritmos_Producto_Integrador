@@ -4,5 +4,4 @@ __pycache__/
 .pytest_cache/
 resultados/optimizacion_local.csv
 ~$*.docx
-docs/referencias/
 

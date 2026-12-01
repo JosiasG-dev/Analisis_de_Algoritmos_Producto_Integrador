@@ -1,6 +1,6 @@
 """
-Punto de entrada principal (menú interactivo, CLI y lanzador GUI) del sistema
-comparativo para el Problema de la Mochila 0/1.
+Punto de entrada principal (menú interactivo y CLI) del sistema comparativo
+para el Problema de la Mochila 0/1.
 
 Integrante 3 — Integración del sistema completo.
 """
@@ -14,7 +14,7 @@ from agente.agente_reglas import CSV_EMISIONES, CSV_INCLUIDO, recomendar
 from algoritmos.fuerza_bruta import fuerza_bruta
 from algoritmos.programacion_dinamica import programacion_dinamica
 from algoritmos.programacion_dinamica_optimizada import programacion_dinamica_optimizada
-from optimizacion.comparar import CASO_NORMAL, SALIDA_LOCAL, medir
+from experimentacion.optimizacion import CASO_NORMAL, SALIDA_LOCAL, medir
 from sostenibilidad.estimacion_teorica import imprimir_reporte_teorico
 from sostenibilidad.sostenibilidad import ejecutar_benchmark_sostenibilidad
 
@@ -103,7 +103,6 @@ def menu(csv_opt: Path, salida_medicion: Path) -> None:
             "9. Comparar optimizaciones DP y generar CSV local\n"
             "10. Ejecutar pruebas experimentales comparativas (Integrante 2)\n"
             "11. Generar gráficas de escalabilidad (Integrante 2)\n"
-            "12. Abrir panel gráfico de escritorio\n"
             "0. Salir"
         )
         opcion = input("Opción: ").strip()
@@ -126,10 +125,6 @@ def menu(csv_opt: Path, salida_medicion: Path) -> None:
             if opcion == "11":
                 from experimentacion.graficas import generar_graficas
                 generar_graficas()
-                continue
-            if opcion == "12":
-                from panel import iniciar
-                iniciar()
                 continue
             if opcion not in acciones_entrada:
                 print("Elige una de las opciones del menú.")
@@ -168,7 +163,6 @@ def menu(csv_opt: Path, salida_medicion: Path) -> None:
 
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--gui", action="store_true", help="Abrir el panel de escritorio.")
     cli.add_argument(
         "--accion",
         choices=[
@@ -188,17 +182,12 @@ def main() -> None:
     cli.add_argument("--salida", type=Path)
     args = cli.parse_args()
 
-    if args.gui:
-        if args.accion:
-            cli.error("Usa --gui sin --accion.")
-        from panel import iniciar
-        iniciar()
-    elif args.accion is None:
+    if args.accion is None:
         menu(args.csv, args.salida or SALIDA_LOCAL)
     elif args.accion == "medir":
         print(medir(args.salida or SALIDA_LOCAL))
     elif args.accion == "graficar":
-        from optimizacion.graficar import FIGURA_INCLUIDA, exportar
+        from experimentacion.graficas_optimizacion import FIGURA_INCLUIDA, exportar
         print(exportar(args.csv, args.salida or FIGURA_INCLUIDA))
     elif args.accion == "experimentos":
         from experimentacion.experimentos import RUTA_RESULTADOS, ejecutar_experimentos

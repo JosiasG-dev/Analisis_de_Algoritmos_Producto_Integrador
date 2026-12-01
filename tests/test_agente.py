@@ -11,7 +11,7 @@ from agente.agente_reglas import (
     recomendar,
     recomendar_sistema,
 )
-from optimizacion.comparar import CASO_LIMITE, CASO_NORMAL
+from experimentacion.optimizacion import CASO_LIMITE, CASO_NORMAL
 
 
 class PruebasAgente(unittest.TestCase):

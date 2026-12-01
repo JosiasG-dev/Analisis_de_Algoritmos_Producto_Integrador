@@ -1,6 +1,6 @@
 # Mochila 0/1 · Sistema Comparativo de Optimización de Recursos
 
-Proyecto integrador de **Análisis de Algoritmos (Opción B: Problema de la Mochila 0/1)**. Integra el trabajo de los **3 integrantes**: algoritmos exactos (Fuerza Bruta, Backtracking con poda y Programación Dinámica original y optimizada), experimentación comparativa con gráficas, sostenibilidad computacional con CodeCarbon, agente determinista basado en reglas y panel gráfico de escritorio.
+Proyecto integrador de **Análisis de Algoritmos (Opción B: Problema de la Mochila 0/1)**. Integra algoritmos exactos (Fuerza Bruta, Backtracking con poda y Programación Dinámica original y optimizada), experimentación comparativa, sostenibilidad computacional con CodeCarbon y un agente determinista basado en reglas.
 
 ## Estructura del proyecto
 
@@ -16,7 +16,9 @@ Analisis_algoritmos/
 │   ├── __init__.py
 │   ├── generador_datos.py                   # Integrante 2: instancias reproducibles (seed=42+n)
 │   ├── experimentos.py                      # Integrante 2: tiempo/memoria separados y timeout
-│   └── graficas.py                          # Integrante 2: gráficas PNG en escala logarítmica
+│   ├── graficas.py                          # Integrante 2: gráficas PNG en escala logarítmica
+│   ├── optimizacion.py                      # Medición antes/después de DP
+│   └── graficas_optimizacion.py             # Gráfica de comparación DP
 ├── sostenibilidad/
 │   ├── __init__.py
 │   ├── estimacion_teorica.py                # Integrante 1: proxy operacional (FB, BT y DP)
@@ -24,11 +26,7 @@ Analisis_algoritmos/
 ├── agente/
 │   ├── __init__.py
 │   ├── agente_reglas.py                     # Integrante 3: reglas deterministas (SHA-256 + umbrales reales)
-│   └── pruebas_agente.py                    # Integrante 3: escenarios normal, límite, inválido y umbrales
-├── optimizacion/
-│   ├── __init__.py
-│   ├── comparar.py                          # Integrante 3: comparación antes/después DP
-│   └── graficar.py                          # Integrante 3: gráfica comparacion_dp.png
+│   └── agente_reglas.py                     # Integrante 3: recomendación determinista
 ├── resultados/
 │   ├── graficas/
 │   │   ├── tiempo_vs_n.png                  # Tiempo mediano vs. n (escala log)
@@ -37,20 +35,24 @@ Analisis_algoritmos/
 │   ├── resultados.csv                       # Métricas comparativas de FB, BT y DP (n=5..100)
 │   ├── emisiones.csv                        # Mediciones CodeCarbon de las 4 implementaciones
 │   ├── optimizacion.csv                     # 16 filas medidas de DP original vs. optimizada
-│   └── comparacion_dp.png                   # Gráfica de escalabilidad antes/después DP
+│   └── graficas/
+│       ├── comparacion_dp.png               # Gráfica de escalabilidad antes/después DP
+│       ├── tiempo_vs_n.png
+│       ├── memoria_vs_n.png
+│       └── comparativa_escalabilidad.png
 ├── tests/
 │   ├── __init__.py
 │   ├── test_fuerza_bruta.py                 # 20 pruebas unitarias de Fuerza Bruta
 │   ├── test_backtracking.py                 # 20 pruebas unitarias y cruzadas de Backtracking
 │   └── test_programacion_dinamica.py        # 6 suites de DP, optimización y concordancia cruzada
-├── docs/
-│   ├── Reporte_Final_Mochila01.md           # Reporte maestro integrado en Markdown
-│   └── Reporte_Final_Mochila01.pdf          # Entregable final compilado en PDF
+│   └── test_agente.py                       # Pruebas del agente
+├── documentacion/
+│   ├── Reporte_Final_Mochila01.md           # Fuente única del reporte
+│   ├── Reporte_Final_Mochila01.pdf          # PDF generado desde Markdown
+│   └── presentacion/                        # Material de presentación
 ├── main.py                                  # Menú interactivo y CLI unificada del sistema
-├── panel.py                                 # Aplicación de escritorio (Tkinter + Matplotlib)
-├── Iniciar_panel.cmd                        # Lanzador de Windows para el panel
-├── pytest.ini                               # Configuración unificada de pruebas (tests + agente)
-└── requirements.txt                         # Dependencias: pytest, psutil, py-cpuinfo, codecarbon, matplotlib, pandas, numpy
+├── pytest.ini                               # Descubrimiento de pruebas en tests/
+└── requirements.txt                         # Dependencias de ejecución
 ```
 
 ## Instalación y entorno virtual
@@ -62,14 +64,12 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Para abrir directamente el panel de escritorio en Windows, también puedes ejecutar `Iniciar_panel.cmd`.
 
-## Ejecución rápida (Consola, CLI y GUI)
+## Ejecución rápida (Consola y CLI)
 
 | Operación | Comando desde la raíz |
 |---|---|
 | Abrir menú interactivo unificado | `.\.venv\Scripts\python.exe main.py` |
-| Abrir panel gráfico de escritorio | `.\.venv\Scripts\python.exe main.py --gui` |
 | Resolver con Fuerza Bruta | `.\.venv\Scripts\python.exe main.py --accion fuerza_bruta` |
 | Resolver con Backtracking | `.\.venv\Scripts\python.exe main.py --accion backtracking` |
 | Resolver con DP original | `.\.venv\Scripts\python.exe main.py --accion base` |
@@ -82,13 +82,13 @@ Para abrir directamente el panel de escritorio en Windows, también puedes ejecu
 | Ejecutar experimentos comparativos (I2) | `.\.venv\Scripts\python.exe main.py --accion experimentos` |
 | Generar gráficas de escalabilidad (I2) | `.\.venv\Scripts\python.exe main.py --accion graficas_exp` |
 | Repetir medición DP (CSV local) | `.\.venv\Scripts\python.exe main.py --accion medir` |
-| Exportar gráfica DP desde un CSV | `.\.venv\Scripts\python.exe main.py --accion graficar --csv resultados/optimizacion.csv --salida resultados/comparacion_dp.png` |
+| Exportar gráfica DP desde un CSV | `.\.venv\Scripts\python.exe main.py --accion graficar --csv resultados/optimizacion.csv --salida resultados/graficas/comparacion_dp.png` |
 | Medición de sostenibilidad (CodeCarbon) | `.\.venv\Scripts\python.exe main.py --accion sostenibilidad` |
 | Tabla teórica de complejidad y energía | `.\.venv\Scripts\python.exe main.py --accion teoria` |
 
 ## Ejecución de todas las pruebas automatizadas
 
-Con `pytest` (ejecuta las **55 pruebas** unitarias, de validación cruzada y del agente: 20 de `test_fuerza_bruta.py`, 20 de `test_backtracking.py`, 6 de `test_programacion_dinamica.py` y 9 de `pruebas_agente.py`):
+Con `pytest`:
 
 ```powershell
 .\.venv\Scripts\pytest -v
@@ -97,7 +97,7 @@ Con `pytest` (ejecuta las **55 pruebas** unitarias, de validación cruzada y del
 Con `unittest` (15 pruebas de DP y Agente):
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest -v tests.test_programacion_dinamica agente.pruebas_agente
+.\.venv\Scripts\python.exe -m unittest -v tests.test_programacion_dinamica tests.test_agente
 ```
 
 ## Contrato de datos obligatorio

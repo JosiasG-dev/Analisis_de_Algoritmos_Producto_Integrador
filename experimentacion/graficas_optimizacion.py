@@ -7,7 +7,7 @@ from matplotlib.ticker import FuncFormatter
 
 from agente.agente_reglas import CSV_INCLUIDO
 
-FIGURA_INCLUIDA = CSV_INCLUIDO.with_name("comparacion_dp.png")
+FIGURA_INCLUIDA = CSV_INCLUIDO.parent / "graficas" / "comparacion_dp.png"
 BASE = "programacion_dinamica"
 REDUCIDA = "programacion_dinamica_optimizada"
 

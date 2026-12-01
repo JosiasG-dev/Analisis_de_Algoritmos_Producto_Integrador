@@ -77,6 +77,8 @@ def resolver_tabla(
 def programacion_dinamica(pesos: list[int], valores: list[int], capacidad: int) -> dict:
     """
     Resuelve la Mochila 0/1 mediante matriz 2D de Programación Dinámica.
+    Exige pesos enteros positivos (w_i >= 1), a diferencia de `fuerza_bruta` y
+    `backtracking` que admiten el borde w_i == 0.
     Devuelve beneficio óptimo, peso total e índices base 0 ordenados ascendentemente.
     """
     validar_entrada(pesos, valores, capacidad)

@@ -269,6 +269,11 @@ def recomendar(
     """
     Filtra evidencia comparable y óptima; devuelve estrategia y explicación.
 
+    Exige pesos enteros positivos (w_i >= 1), valores >= 0 y capacidad >= 0
+    (mismo dominio estricto que `programacion_dinamica` y
+    `programacion_dinamica_optimizada`; `fuerza_bruta` y `backtracking`
+    también admiten el borde w_i == 0).
+
     - Con `permitir_umbrales=False` (predeterminado): exige coincidencia exacta de
       huella SHA-256 en `archivo` para garantizar evidencia idéntica de instancia.
     - Con `permitir_umbrales=True`: si no hay huella exacta, aplica reglas explícitas

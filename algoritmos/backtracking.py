@@ -21,7 +21,8 @@ def backtracking(pesos: list[int], valores: list[int], capacidad: int) -> dict:
        restante; si no puede igualar o superar el mejor beneficio hallado, poda.
 
     Parámetros:
-        pesos (list[int]): Lista de pesos de cada objeto (enteros no negativos).
+        pesos (list[int]): Lista de pesos de cada objeto (enteros >= 0; acepta el caso de borde 0,
+                           a diferencia de DP/DP optimizada y el agente que exigen pesos >= 1).
         valores (list[int]): Lista de valores de cada objeto (enteros no negativos).
         capacidad (int): Capacidad máxima de la mochila (entero no negativo).
 

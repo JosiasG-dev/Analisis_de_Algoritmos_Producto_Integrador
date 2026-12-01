@@ -6,12 +6,12 @@ y genera figuras PNG de alta resolución en `resultados/graficas/`.
 """
 
 from __future__ import annotations
+import csv
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import pandas as pd
 
 RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 RUTA_CSV_DEFECTO = RAIZ_PROYECTO / "resultados" / "resultados.csv"
@@ -40,7 +40,7 @@ def _configurar_eje(ax, titulo: str, ylabel: str, todos_n: list[int]) -> None:
 
 def _graficar_metrica(
     ax,
-    df: pd.DataFrame,
+    filas: list[dict[str, str]],
     columna: str,
     titulo: str,
     ylabel: str,
@@ -48,15 +48,18 @@ def _graficar_metrica(
     marcar_timeout: bool = False,
 ) -> None:
     _configurar_eje(ax, titulo, ylabel, todos_n)
-    completadas = df[df["estado"] == "completada"]
+    completadas = [fila for fila in filas if fila["estado"] == "completada" and fila[columna]]
 
     for clave, estilo in ESTILOS_ESTRATEGIAS.items():
-        sub = completadas[completadas["estrategia"] == clave].sort_values("tamano_n")
-        if sub.empty:
+        sub = sorted(
+            (fila for fila in completadas if fila["estrategia"] == clave),
+            key=lambda fila: int(fila["tamano_n"]),
+        )
+        if not sub:
             continue
         ax.plot(
-            sub["tamano_n"],
-            sub[columna],
+            [int(fila["tamano_n"]) for fila in sub],
+            [float(fila[columna]) for fila in sub],
             label=estilo["label"],
             color=estilo["color"],
             marker=estilo["marker"],
@@ -65,9 +68,12 @@ def _graficar_metrica(
         )
 
     if marcar_timeout:
-        timeouts = df[(df["estrategia"] == "fuerza_bruta") & (df["estado"] == "timeout")]
-        if not timeouts.empty:
-            n_to = int(timeouts.iloc[0]["tamano_n"])
+        timeouts = [
+            fila for fila in filas
+            if fila["estrategia"] == "fuerza_bruta" and fila["estado"] == "timeout"
+        ]
+        if timeouts:
+            n_to = int(timeouts[0]["tamano_n"])
             ax.axvline(n_to, color="#dc2626", linestyle=":", linewidth=1.3, alpha=0.75)
             ax.annotate(
                 f"Timeout Fuerza Bruta\n(n={n_to}, >10 s)",
@@ -86,10 +92,13 @@ def generar_graficas(
     directorio_salida: Path | str = DIR_GRAFICAS_DEFECTO,
 ) -> list[Path]:
     """Genera las gráficas PNG de tiempo, memoria y comparativa combinada."""
-    df = pd.read_csv(ruta_csv)
+    with Path(ruta_csv).open(encoding="utf-8-sig", newline="") as archivo:
+        filas = list(csv.DictReader(archivo))
+    if not filas:
+        raise ValueError(f"El CSV no contiene resultados: {ruta_csv}")
     salida_dir = Path(directorio_salida)
     salida_dir.mkdir(parents=True, exist_ok=True)
-    todos_n = sorted(df["tamano_n"].unique().tolist())
+    todos_n = sorted({int(fila["tamano_n"]) for fila in filas})
 
     archivos: list[Path] = []
 
@@ -97,7 +106,7 @@ def generar_graficas(
     fig_t, ax_t = plt.subplots(figsize=(8.0, 4.8), dpi=170)
     _graficar_metrica(
         ax_t,
-        df,
+        filas,
         "tiempo_mediana_ms",
         "Tiempo de ejecución vs. Tamaño de entrada (Mochila 0/1)",
         "Tiempo mediano por ejecución (ms, escala log)",
@@ -114,7 +123,7 @@ def generar_graficas(
     fig_m, ax_m = plt.subplots(figsize=(8.0, 4.8), dpi=170)
     _graficar_metrica(
         ax_m,
-        df,
+        filas,
         "memoria_pico_kib",
         "Consumo pico de memoria Python vs. Tamaño de entrada",
         "Memoria pico tracemalloc (KiB, escala log)",
@@ -132,7 +141,7 @@ def generar_graficas(
     fig_c.suptitle("Escalabilidad comparativa — Mochila 0/1 (Integrante 2)", fontsize=13, fontweight="bold", color="#0f172a")
     _graficar_metrica(
         ax_c1,
-        df,
+        filas,
         "tiempo_mediana_ms",
         "Tiempo de ejecución",
         "Tiempo mediano (ms, escala log)",
@@ -141,7 +150,7 @@ def generar_graficas(
     )
     _graficar_metrica(
         ax_c2,
-        df,
+        filas,
         "memoria_pico_kib",
         "Pico de memoria Python",
         "Memoria pico (KiB, escala log)",

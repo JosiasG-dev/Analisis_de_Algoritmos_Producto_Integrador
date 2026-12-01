@@ -7,6 +7,7 @@ verificación de optimalidad y detección del hardware real de la máquina.
 """
 
 from __future__ import annotations
+import csv
 import gc
 import multiprocessing
 from pathlib import Path
@@ -14,8 +15,6 @@ import statistics
 from time import perf_counter_ns
 import tracemalloc
 from typing import Any
-
-import pandas as pd
 
 from algoritmos.backtracking import backtracking
 from algoritmos.fuerza_bruta import fuerza_bruta
@@ -125,7 +124,7 @@ def ejecutar_experimentos(
     seed: int = 42,
     timeout_s: float = 10.0,
     ruta_salida: Path | str = RUTA_RESULTADOS,
-) -> pd.DataFrame:
+) -> list[dict[str, Any]]:
     """
     Ejecuta la batería experimental sobre las tres estrategias y guarda
     los resultados reales en `resultados/resultados.csv`.
@@ -245,14 +244,23 @@ def ejecutar_experimentos(
             mem_txt = f"{mem_kib:.3f}" if mem_kib is not None else "N/A"
             print(f"{n:<5} | {capacidad:<5} | {nombre:<22} | {'completada':<15} | {t_med:<12.4f} | {mem_txt:<10} | {opt_pct:<7.1f}")
 
-    df = pd.DataFrame(filas)
     destino = Path(ruta_salida)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(destino, index=False, encoding="utf-8")
+    campos = [
+        "tamano_n", "capacidad", "estrategia", "seed", "optimo_referencia",
+        "cpu_modelo", "cores_fisicos", "cores_logicos", "ram_total_gb",
+        "sistema_operativo", "estado", "repeticiones", "tiempo_mediana_ms",
+        "tiempo_promedio_ms", "memoria_pico_kib", "beneficio_obtenido",
+        "optimalidad_pct", "peso_total",
+    ]
+    with destino.open("w", newline="", encoding="utf-8") as archivo:
+        escritor = csv.DictWriter(archivo, fieldnames=campos)
+        escritor.writeheader()
+        escritor.writerows(filas)
 
     print("-" * 92)
     print(f"[OK] Resultados guardados en: {destino}\n")
-    return df
+    return filas
 
 
 if __name__ == "__main__":

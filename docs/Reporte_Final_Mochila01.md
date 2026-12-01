@@ -7,7 +7,7 @@
 | **Materia** | Análisis de Algoritmos (Ingeniería en Sistemas Computacionales) |
 | **Institución** | Universidad Autónoma de Tamaulipas |
 | **Semestre** | 26-3 (Noviembre 2026) |
-| **Profesor(es)** | Por registrar por el equipo antes de la entrega |
+| **Profesor(es)** | Muñoz Quintero Dante Adolfo |
 | **Integrantes** | Integrante 1 (Líder de Modelado, Fuerza Bruta y Sostenibilidad) · Integrante 2 (Backtracking, Experimentación y Gráficas) · Integrante 3 (Programación Dinámica, Optimización, Agente e Integración) |
 | **Problemática Elegida** | Opción B — Asignación de recursos limitados (Problema de la Mochila 0/1) |
 | **Repositorio** | https://github.com/JosiasG-dev/Analisis_de_Algoritmos_Producto_Integrador |

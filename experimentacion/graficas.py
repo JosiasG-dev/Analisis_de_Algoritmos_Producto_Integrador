@@ -1,7 +1,7 @@
 """
 Generación de gráficas comparativas de escalabilidad (Tiempo y Memoria vs. n).
 
-Integrante 2 — Lee resultados reales desde `resultados/resultados.csv` con Pandas
+Integrante 2 — Lee resultados reales desde `resultados/resultados.csv` con `csv`
 y genera figuras PNG de alta resolución en `resultados/graficas/`.
 """
 
@@ -13,6 +13,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from experimentacion.configuracion import TIMEOUT_S
+
 RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 RUTA_CSV_DEFECTO = RAIZ_PROYECTO / "resultados" / "resultados.csv"
 DIR_GRAFICAS_DEFECTO = RAIZ_PROYECTO / "resultados" / "graficas"
@@ -21,6 +23,7 @@ ESTILOS_ESTRATEGIAS = {
     "fuerza_bruta": {"label": "Fuerza Bruta O(n·2ⁿ)", "color": "#dc2626", "marker": "o"},
     "backtracking": {"label": "Backtracking con poda O(2ⁿ)", "color": "#0f766e", "marker": "s"},
     "programacion_dinamica": {"label": "Programación Dinámica O(n·W)", "color": "#1d4ed8", "marker": "^"},
+    "voraz": {"label": "Voraz (heurística O(n log n))", "color": "#9333ea", "marker": "D"},
 }
 
 
@@ -76,7 +79,7 @@ def _graficar_metrica(
             n_to = int(timeouts[0]["tamano_n"])
             ax.axvline(n_to, color="#dc2626", linestyle=":", linewidth=1.3, alpha=0.75)
             ax.annotate(
-                f"Timeout Fuerza Bruta\n(n={n_to}, >10 s)",
+                f"Timeout Fuerza Bruta\n(n={n_to}, >{TIMEOUT_S:g} s)",
                 xy=(n_to, ax.get_ylim()[1] * 0.12),
                 xytext=(n_to * 1.15, ax.get_ylim()[1] * 0.06),
                 fontsize=8.5,

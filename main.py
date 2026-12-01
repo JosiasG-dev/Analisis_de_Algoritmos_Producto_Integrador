@@ -14,7 +14,8 @@ from agente.agente_reglas import CSV_EMISIONES, CSV_INCLUIDO, recomendar
 from algoritmos.fuerza_bruta import fuerza_bruta
 from algoritmos.programacion_dinamica import programacion_dinamica
 from algoritmos.programacion_dinamica_optimizada import programacion_dinamica_optimizada
-from experimentacion.optimizacion import CASO_NORMAL, SALIDA_LOCAL, medir
+from algoritmos.voraz import voraz
+from experimentacion.optimizacion import CASO_NORMAL, RUTA_OPTIMIZACION, medir
 from sostenibilidad.estimacion_teorica import imprimir_reporte_teorico
 from sostenibilidad.sostenibilidad import ejecutar_benchmark_sostenibilidad
 
@@ -53,6 +54,7 @@ def resolver(
         "fuerza_bruta": fuerza_bruta,
         "base": programacion_dinamica,
         "optimizada": programacion_dinamica_optimizada,
+        "voraz": voraz,
     }
     bt = _cargar_backtracking()
     if bt is not None:
@@ -79,7 +81,7 @@ def mostrar(resultado) -> None:
     print(resultado if isinstance(resultado, str) else json.dumps(resultado, ensure_ascii=False, indent=2))
 
 
-def menu(csv_opt: Path, salida_medicion: Path) -> None:
+def menu(csv_opt: Path, ruta_optimizacion: Path) -> None:
     """Menú interactivo en consola conforme a la arquitectura del sistema (Guía p. 7)."""
     acciones_entrada = {
         "1": "fuerza_bruta",
@@ -88,6 +90,7 @@ def menu(csv_opt: Path, salida_medicion: Path) -> None:
         "4": "optimizada",
         "5": "comparar",
         "6": "agente",
+        "7": "voraz",
     }
     while True:
         print(
@@ -98,31 +101,32 @@ def menu(csv_opt: Path, salida_medicion: Path) -> None:
             "4. Programación dinámica optimizada (Integrante 3)\n"
             "5. Comparar algoritmos disponibles\n"
             "6. Agente de recomendación (métricas reales)\n"
-            "7. Evaluar sostenibilidad con CodeCarbon (Integrante 1)\n"
-            "8. Estimación teórica de consumo (Integrante 1)\n"
-            "9. Comparar optimizaciones DP y generar CSV local\n"
-            "10. Ejecutar pruebas experimentales comparativas (Integrante 2)\n"
-            "11. Generar gráficas de escalabilidad (Integrante 2)\n"
+            "7. Heurística voraz (no óptima)\n"
+            "8. Evaluar sostenibilidad con CodeCarbon (Integrante 1)\n"
+            "9. Estimación teórica de consumo (Integrante 1)\n"
+            "10. Comparar optimizaciones DP y generar CSV\n"
+            "11. Ejecutar pruebas experimentales comparativas (Integrante 2)\n"
+            "12. Generar gráficas de escalabilidad (Integrante 2)\n"
             "0. Salir"
         )
         opcion = input("Opción: ").strip()
         if opcion == "0":
             return
         try:
-            if opcion == "7":
+            if opcion == "8":
                 ejecutar_benchmark_sostenibilidad()
                 continue
-            if opcion == "8":
+            if opcion == "9":
                 imprimir_reporte_teorico()
                 continue
-            if opcion == "9":
-                print(f"Mediciones guardadas en {medir(salida_medicion)}")
-                continue
             if opcion == "10":
+                print(f"Mediciones guardadas en {medir(ruta_optimizacion)}")
+                continue
+            if opcion == "11":
                 from experimentacion.experimentos import ejecutar_experimentos
                 ejecutar_experimentos()
                 continue
-            if opcion == "11":
+            if opcion == "12":
                 from experimentacion.graficas import generar_graficas
                 generar_graficas()
                 continue
@@ -166,7 +170,7 @@ def main() -> None:
     cli.add_argument(
         "--accion",
         choices=[
-            "fuerza_bruta", "backtracking", "base", "optimizada", "comparar",
+            "fuerza_bruta", "backtracking", "base", "optimizada", "voraz", "comparar",
             "agente", "medir", "graficar", "experimentos", "graficas_exp",
             "sostenibilidad", "teoria",
         ],
@@ -183,9 +187,9 @@ def main() -> None:
     args = cli.parse_args()
 
     if args.accion is None:
-        menu(args.csv, args.salida or SALIDA_LOCAL)
+        menu(args.csv, args.salida or RUTA_OPTIMIZACION)
     elif args.accion == "medir":
-        print(medir(args.salida or SALIDA_LOCAL))
+        print(medir(args.salida or RUTA_OPTIMIZACION))
     elif args.accion == "graficar":
         from experimentacion.graficas_optimizacion import FIGURA_INCLUIDA, exportar
         print(exportar(args.csv, args.salida or FIGURA_INCLUIDA))

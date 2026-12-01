@@ -4,6 +4,7 @@ from .backtracking import backtracking
 from .fuerza_bruta import fuerza_bruta
 from .programacion_dinamica import programacion_dinamica
 from .programacion_dinamica_optimizada import programacion_dinamica_optimizada
+from .voraz import voraz
 
 __all__ = [
     "fuerza_bruta",

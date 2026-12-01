@@ -3,7 +3,7 @@ Módulo de Medición Real de Sostenibilidad con CodeCarbon (Multi-Estrategia).
 
 Integrante 1 — Modelado y Sostenibilidad.
 Detecta el hardware real de la máquina, mide el consumo energético (kWh) y
-emisiones de CO2 equivalente por cada par (estrategia, n) cubriendo las 4
+emisiones de CO2 equivalente por cada par (estrategia, n) cubriendo las 5
 implementaciones del proyecto, y guarda los resultados en resultados/emisiones.csv.
 """
 
@@ -12,6 +12,7 @@ import csv
 import multiprocessing
 from pathlib import Path
 import platform
+from queue import Empty
 import time
 from typing import Any
 
@@ -23,6 +24,8 @@ from algoritmos.backtracking import backtracking
 from algoritmos.fuerza_bruta import fuerza_bruta
 from algoritmos.programacion_dinamica import programacion_dinamica
 from algoritmos.programacion_dinamica_optimizada import programacion_dinamica_optimizada
+from algoritmos.voraz import voraz
+from experimentacion.configuracion import TIMEOUT_S
 from experimentacion.generador_datos import TAMANOS_ESTANDAR, generar_instancia
 
 RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
@@ -33,6 +36,7 @@ ESTRATEGIAS = {
     "backtracking": backtracking,
     "programacion_dinamica": programacion_dinamica,
     "programacion_dinamica_optimizada": programacion_dinamica_optimizada,
+    "voraz": voraz,
 }
 
 
@@ -89,25 +93,25 @@ def _verificar_tiempo_base(
     pesos: list[int],
     valores: list[int],
     capacidad: int,
-    timeout_s: float = 5.0,
 ) -> float | None:
-    """Ejecuta una sonda con timeout duro para evitar bloqueos en n >= 25 de fuerza_bruta."""
-    if nombre == "fuerza_bruta" and len(pesos) >= 25:
-        ctx = multiprocessing.get_context("spawn")
-        cola: multiprocessing.Queue = ctx.Queue()
-        proc = ctx.Process(target=_probar_timeout_worker, args=(nombre, pesos, valores, capacidad, cola))
-        proc.start()
-        proc.join(timeout=timeout_s)
-        if proc.is_alive():
-            proc.terminate()
-            proc.join()
-            return None
-        return cola.get_nowait() if not cola.empty() else None
-
-    fn = ESTRATEGIAS[nombre]
-    t0 = time.perf_counter()
-    fn(pesos, valores, capacidad)
-    return time.perf_counter() - t0
+    """Ejecuta cada estrategia en un subproceso con el timeout compartido."""
+    ctx = multiprocessing.get_context("spawn")
+    cola: multiprocessing.Queue = ctx.Queue()
+    proc = ctx.Process(target=_probar_timeout_worker, args=(nombre, pesos, valores, capacidad, cola))
+    proc.start()
+    proc.join(timeout=TIMEOUT_S)
+    if proc.is_alive():
+        proc.terminate()
+        proc.join()
+        cola.close()
+        return None
+    try:
+        resultado = cola.get(timeout=1)
+    except Empty:
+        cola.close()
+        return None
+    cola.close()
+    return resultado
 
 
 def _calcular_repeticiones_lote(tiempo_unitario_s: float, duracion_objetivo_s: float = 1.2) -> int:
@@ -125,7 +129,6 @@ def medir_sostenibilidad_par(
     capacidad: int,
     hardware: dict[str, Any],
     pais_iso: str = "MEX",
-    timeout_s: float = 5.0,
 ) -> dict[str, Any]:
     """Mide energía y emisiones reales con CodeCarbon para un par (estrategia, n)."""
     hw_str = _formatear_hardware(hardware)
@@ -134,10 +137,16 @@ def medir_sostenibilidad_par(
         "n": n,
         "capacidad": capacidad,
         "cpu": hardware["cpu_modelo"],
+        "cpu_modelo": hardware["cpu_modelo"],
+        "cores_fisicos": hardware["cores_fisicos"],
+        "cores_logicos": hardware["cores_logicos"],
+        "ram_total_gb": hardware["ram_total_gb"],
+        "sistema_operativo": hardware["sistema_operativo"],
+        "python_version": hardware["python_version"],
         "hardware_verificado": hw_str,
     }
 
-    t_unitario = _verificar_tiempo_base(nombre_estrategia, pesos, valores, capacidad, timeout_s=timeout_s)
+    t_unitario = _verificar_tiempo_base(nombre_estrategia, pesos, valores, capacidad)
     if t_unitario is None:
         return {
             **base_fila,
@@ -192,9 +201,8 @@ def ejecutar_benchmark_sostenibilidad(
     tamanos: list[int] | None = None,
     ruta_csv: Path | str = RUTA_EMISIONES,
     seed: int = 42,
-    timeout_s: float = 5.0,
 ) -> list[dict[str, Any]]:
-    """Ejecuta CodeCarbon desglosado por (estrategia, n) para las 4 implementaciones."""
+    """Ejecuta CodeCarbon desglosado por (estrategia, n) para las 5 implementaciones."""
     if tamanos is None:
         tamanos = TAMANOS_ESTANDAR
 
@@ -202,7 +210,7 @@ def ejecutar_benchmark_sostenibilidad(
     hw_str = _formatear_hardware(hardware)
 
     print("=" * 98)
-    print(" MEDICIÓN DE SOSTENIBILIDAD CON CODECARBON — 4 ESTRATEGIAS (MOCHILA 0/1)")
+    print(" MEDICIÓN DE SOSTENIBILIDAD CON CODECARBON — 5 ESTRATEGIAS (MOCHILA 0/1)")
     print("=" * 98)
     print(f" Hardware verificado: {hw_str}")
     print("=" * 98)
@@ -224,6 +232,12 @@ def ejecutar_benchmark_sostenibilidad(
                     "n": n,
                     "capacidad": capacidad,
                     "cpu": hardware["cpu_modelo"],
+                    "cpu_modelo": hardware["cpu_modelo"],
+                    "cores_fisicos": hardware["cores_fisicos"],
+                    "cores_logicos": hardware["cores_logicos"],
+                    "ram_total_gb": hardware["ram_total_gb"],
+                    "sistema_operativo": hardware["sistema_operativo"],
+                    "python_version": hardware["python_version"],
                     "hardware_verificado": hw_str,
                     "estado": "omitida_timeout",
                     "repeticiones": 0,
@@ -243,13 +257,13 @@ def ejecutar_benchmark_sostenibilidad(
                 continue
 
             fila = medir_sostenibilidad_par(
-                nombre, n, pesos, valores, capacidad, hardware, timeout_s=timeout_s
+                nombre, n, pesos, valores, capacidad, hardware
             )
             if fila["estado"] == "timeout":
                 estrategias_en_timeout.add(nombre)
                 print(
                     f"{nombre:<32} | {n:<4} | {'timeout':<15} | {0:<7} | "
-                    f"{f'>{timeout_s:.1f}':<8} | {'N/A':<14} | {'N/A':<14}"
+                    f"{f'>{TIMEOUT_S:.1f}':<8} | {'N/A':<14} | {'N/A':<14}"
                 )
             else:
                 print(
@@ -264,7 +278,8 @@ def ejecutar_benchmark_sostenibilidad(
         "estrategia", "n", "capacidad", "estado", "repeticiones",
         "duracion_s", "duracion_promedio_s", "energia_kwh", "energia_promedio_kwh",
         "emisiones_kg_co2", "emisiones_g_co2", "emisiones_promedio_g",
-        "cpu", "hardware_verificado",
+        "cpu", "cpu_modelo", "cores_fisicos", "cores_logicos", "ram_total_gb",
+        "sistema_operativo", "python_version", "hardware_verificado",
     ]
     with destino.open(mode="w", newline="", encoding="utf-8") as f:
         escritor = csv.DictWriter(f, fieldnames=campos)

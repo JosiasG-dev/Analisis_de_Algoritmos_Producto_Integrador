@@ -1,5 +1,5 @@
 """
-Ejecución experimental comparativa de Fuerza Bruta, Backtracking y Programación Dinámica.
+Ejecución experimental comparativa de las estrategias exactas y heurística voraz.
 
 Integrante 2 — Mide tiempo (time.perf_counter_ns) y memoria pico (tracemalloc)
 por separado, con semillas fijas, control estricto de timeout por subproceso,
@@ -11,6 +11,7 @@ import csv
 import gc
 import multiprocessing
 from pathlib import Path
+from queue import Empty
 import statistics
 from time import perf_counter_ns
 import tracemalloc
@@ -19,6 +20,8 @@ from typing import Any
 from algoritmos.backtracking import backtracking
 from algoritmos.fuerza_bruta import fuerza_bruta
 from algoritmos.programacion_dinamica import programacion_dinamica
+from algoritmos.voraz import voraz
+from experimentacion.configuracion import TIMEOUT_S
 from experimentacion.generador_datos import TAMANOS_ESTANDAR, generar_conjunto_pruebas
 from sostenibilidad.sostenibilidad import detectar_hardware_real
 
@@ -29,6 +32,7 @@ ESTRATEGIAS = {
     "fuerza_bruta": fuerza_bruta,
     "backtracking": backtracking,
     "programacion_dinamica": programacion_dinamica,
+    "voraz": voraz,
 }
 
 
@@ -113,20 +117,24 @@ def _ejecutar_con_timeout(target, args: tuple, timeout_s: float) -> Any | None:
     if proc.is_alive():
         proc.terminate()
         proc.join()
+        cola.close()
         return None
-    if cola.empty():
+    try:
+        resultado = cola.get(timeout=1)
+    except Empty:
+        cola.close()
         return None
-    return cola.get_nowait()
+    cola.close()
+    return resultado
 
 
 def ejecutar_experimentos(
     tamanos: list[int] | None = None,
     seed: int = 42,
-    timeout_s: float = 10.0,
     ruta_salida: Path | str = RUTA_RESULTADOS,
 ) -> list[dict[str, Any]]:
     """
-    Ejecuta la batería experimental sobre las tres estrategias y guarda
+    Ejecuta la batería experimental sobre las estrategias y guarda
     los resultados reales en `resultados/resultados.csv`.
     """
     if tamanos is None:
@@ -142,7 +150,7 @@ def ejecutar_experimentos(
     print(f" Núcleos          : {hardware['cores_fisicos']} físicos / {hardware['cores_logicos']} lógicos")
     print(f" RAM Total        : {hardware['ram_total_gb']} GB")
     print(f" Sistema          : {hardware['sistema_operativo']} | Python {hardware['python_version']}")
-    print(f" Tamaños (n)      : {tamanos} | Semilla base: {seed} | Timeout: {timeout_s:.1f} s")
+    print(f" Tamaños (n)      : {tamanos} | Semilla base: {seed} | Timeout: {TIMEOUT_S:.1f} s")
     print("=" * 92)
     print(f"{'n':<5} | {'W':<5} | {'Estrategia':<22} | {'Estado':<15} | {'T. Med (ms)':<12} | {'Mem (KiB)':<10} | {'Opt %':<7}")
     print("-" * 92)
@@ -171,6 +179,7 @@ def ejecutar_experimentos(
                 "cores_logicos": hardware["cores_logicos"],
                 "ram_total_gb": hardware["ram_total_gb"],
                 "sistema_operativo": hardware["sistema_operativo"],
+                "python_version": hardware["python_version"],
             }
 
             if nombre in estrategia_timeout:
@@ -196,7 +205,7 @@ def ejecutar_experimentos(
             res_t = _ejecutar_con_timeout(
                 _worker_tiempo,
                 (nombre, pesos, valores, capacidad, repeticiones),
-                timeout_s=timeout_s,
+                timeout_s=TIMEOUT_S,
             )
             if res_t is None:
                 estrategia_timeout.add(nombre)
@@ -212,7 +221,7 @@ def ejecutar_experimentos(
                     "peso_total": None,
                 }
                 filas.append(fila)
-                print(f"{n:<5} | {capacidad:<5} | {nombre:<22} | {'timeout':<15} | {f'>{timeout_s*1000:.0f}':<12} | {'N/A':<10} | {'N/A':<7}")
+                print(f"{n:<5} | {capacidad:<5} | {nombre:<22} | {'timeout':<15} | {f'>{TIMEOUT_S*1000:.0f}':<12} | {'N/A':<10} | {'N/A':<7}")
                 continue
 
             _, resultado, tiempos_ms = res_t
@@ -222,7 +231,7 @@ def ejecutar_experimentos(
             res_m = _ejecutar_con_timeout(
                 _worker_memoria,
                 (nombre, pesos, valores, capacidad, rondas_mem),
-                timeout_s=timeout_s,
+                timeout_s=TIMEOUT_S,
             )
             mem_kib = round(statistics.median(res_m[1]), 4) if res_m is not None else None
 
@@ -249,7 +258,8 @@ def ejecutar_experimentos(
     campos = [
         "tamano_n", "capacidad", "estrategia", "seed", "optimo_referencia",
         "cpu_modelo", "cores_fisicos", "cores_logicos", "ram_total_gb",
-        "sistema_operativo", "estado", "repeticiones", "tiempo_mediana_ms",
+        "sistema_operativo", "python_version", "estado", "repeticiones",
+        "tiempo_mediana_ms",
         "tiempo_promedio_ms", "memoria_pico_kib", "beneficio_obtenido",
         "optimalidad_pct", "peso_total",
     ]

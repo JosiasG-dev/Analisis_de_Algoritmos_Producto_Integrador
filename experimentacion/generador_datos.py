@@ -8,7 +8,7 @@ Fuerza Bruta, Backtracking con poda y Programación Dinámica.
 from __future__ import annotations
 import random
 
-TAMANOS_ESTANDAR: list[int] = [5, 10, 15, 20, 25, 50, 100]
+TAMANOS_ESTANDAR: list[int] = [5, 10, 15, 20, 25, 30, 50, 100, 200, 500]
 
 
 def generar_instancia(

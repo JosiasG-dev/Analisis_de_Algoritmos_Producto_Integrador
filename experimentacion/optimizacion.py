@@ -3,7 +3,6 @@ import argparse
 import csv
 import gc
 import json
-import platform
 import statistics
 import tempfile
 import tracemalloc
@@ -14,11 +13,12 @@ from time import perf_counter_ns
 from agente.agente_reglas import huella
 from algoritmos.programacion_dinamica import programacion_dinamica
 from algoritmos.programacion_dinamica_optimizada import programacion_dinamica_optimizada
+from sostenibilidad.sostenibilidad import detectar_hardware_real
 
 VERSIONES = (programacion_dinamica, programacion_dinamica_optimizada)
 CASO_NORMAL = ([2, 3, 4, 5], [30, 40, 50, 60], 5)
 CASO_LIMITE = ([2, 3, 4, 5], [30, 40, 50, 60], 0)
-SALIDA_LOCAL = Path(__file__).resolve().parents[1] / "resultados" / "optimizacion_local.csv"
+RUTA_OPTIMIZACION = Path(__file__).resolve().parents[1] / "resultados" / "optimizacion.csv"
 
 
 def casos():
@@ -90,13 +90,25 @@ def medir_caso(nombre, pesos, valores, capacidad, referencia):
                    muestras_ms=json.dumps(tiempos[funcion]), muestras_kib=json.dumps(picos[funcion]))
 
 
-def medir(salida=SALIDA_LOCAL):
+def medir(salida=RUTA_OPTIMIZACION):
     serie = uuid.uuid4().hex
-    entorno = f"{platform.python_implementation()} {platform.python_version()} / {platform.platform()} / {platform.processor()}"
+    hardware = detectar_hardware_real()
+    entorno = (
+        f"CPython {hardware['python_version']} / {hardware['sistema_operativo']} / "
+        f"{hardware['cpu_modelo']} / {hardware['ram_total_gb']} GB RAM"
+    )
+    entorno_csv = {
+        "cpu_modelo": hardware["cpu_modelo"],
+        "cores_fisicos": hardware["cores_fisicos"],
+        "cores_logicos": hardware["cores_logicos"],
+        "ram_total_gb": hardware["ram_total_gb"],
+        "sistema_operativo": hardware["sistema_operativo"],
+        "python_version": hardware["python_version"],
+    }
     filas = []
     for caso in casos():
         for fila in medir_caso(*caso):
-            filas.append({"serie": serie, "entorno": entorno, **fila})
+            filas.append({"serie": serie, "entorno": entorno, **entorno_csv, **fila})
     salida = Path(salida)
     salida.parent.mkdir(parents=True, exist_ok=True)
     # Reemplazar solo una vez terminada y verificada toda la serie.
@@ -111,5 +123,5 @@ def medir(salida=SALIDA_LOCAL):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--salida", type=Path, default=SALIDA_LOCAL)
+    cli.add_argument("--salida", type=Path, default=RUTA_OPTIMIZACION)
     print(medir(cli.parse_args().salida))

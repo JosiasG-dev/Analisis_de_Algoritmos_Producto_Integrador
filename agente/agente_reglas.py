@@ -149,7 +149,8 @@ def _recomendar_por_umbrales_reales(
             ),
         }
 
-    # Regla R2: Capacidad efectiva superior a la mayor W medida en DP
+    # El límite se deriva de las capacidades observadas en los CSV, no de un corte fijo.
+    # Regla R2: Capacidad efectiva superior a la mayor W medida en DP.
     max_w_dp = max(
         [int(f["capacidad"]) for f in dp_orig] + [int(f["capacidad"]) for f in dp_res],
         default=0,
